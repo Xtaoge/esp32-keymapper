@@ -9,7 +9,7 @@ else()
     set(PAGES "${W}/CHY.html" "${T}/profile.js" "${T}/hand.js")
 endif()
 if(NOT CMAKE_BUILD_EARLY_EXPANSION AND NOT KM_NO_PHONE)
-    execute_process(COMMAND python3 "${CMAKE_CURRENT_SOURCE_DIR}/../web_p4.py" "${CMAKE_CURRENT_SOURCE_DIR}/${T}/CHY.html" "${W}/CHY.html"
+    execute_process(COMMAND "${PYTHON}" "${CMAKE_CURRENT_SOURCE_DIR}/../web_p4.py" "${CMAKE_CURRENT_SOURCE_DIR}/${T}/CHY.html" "${W}/CHY.html"
                     COMMAND_ERROR_IS_FATAL ANY)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${T}/CHY.html" "${CMAKE_CURRENT_SOURCE_DIR}/../web_p4.py")
 endif()

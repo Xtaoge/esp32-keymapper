@@ -185,7 +185,7 @@ UI 參數調節網頁：`android-app/design/glass-tuner.html`，用瀏覽器打�
 一塊 ESP32-P4（WT9932P4-TINY，晶片 v3.2）取代 S3-A 和 S3-B。程式在 `p4-single/`，映射、手機 USB、APP 通訊沿用 `touch-side/main`，讀鍵鼠沿用 `input-side/components/kminput`。
 
 - 接線：鍵鼠和充電器 → 帶充電口的擴展塢 → HUSB；手機 → FUSB。HUSB 不對外供電，擴展塢一定要接充電器。
-- 編譯要 ESP-IDF 5.5.6：`cd p4-single && idf.py build`。`idf.py -B build-test -DKM_NO_PHONE=1 build` 是不接手機、從 FUSB 看日誌的測試版。
+- 編譯要 ESP-IDF 5.5.6：`cd p4-single`。v1.x 用 `idf.py -B build-v1 -DSDKCONFIG=sdkconfig.v1 build`；v3.x 用 `idf.py -B build-v3 -DSDKCONFIG=sdkconfig.v3 '-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.v3.defaults' build`。兩版的 `sdkconfig` 和構建目錄都分開，不要拿同一個 `sdkconfig` 交叉編譯。`idf.py -B build-test -DKM_NO_PHONE=1 build` 是不接手機、從 FUSB 看日誌的測試版。
 - 燒錄：FUSB 接電腦，按住 BOOT 再按一下 RESET 進下載模式。固件 2026121602 起也可以用手機 APP（3.0.3）燒：從更舊的固件第一次更新時，同樣要先手動進下載模式。**手機燒 P4 只在電腦上模擬測過，還沒用真板試過。**
 - 板載 RGB 燈：紫 = 手機沒接上，紅 = HUSB 沒有設備，黃 = 還沒認到鍵鼠，藍 = 只認到其中一個，綠 = 正常，白 = 正在按鍵或移動滑鼠。
 - APP 靠 USB 產品名稱結尾的「 P4」認出 P4，連上後再用唯讀查詢核對板型：連線圖變成「鍵鼠 → P4 → 手機」，燒錄頁顯示 P4 並擋下 S3 的固件。
@@ -196,7 +196,7 @@ UI 參數調節網頁：`android-app/design/glass-tuner.html`，用瀏覽器打�
   - 網卡不給閘道和 DNS，手機上網仍走原本的 Wi-Fi 或行動網路。兩種 USB 身分不會同時存在，打遊戲時沒有網卡。
   - 網卡在 `p4-single/main/usb_net.c`，伺服器和 S3-B 共用 `touch-side/main/web.c`。網頁也是同一份 `touch-side/web/CHY.html`，`p4-single/web_p4.py` 在編譯時換成 P4 的說法，有句子對不上就編譯失敗。
   - 主頁「遊戲游標」可以改呼出按鍵和呼出方式（S3-B 的網頁也有）。iPhone 用系統指標，要打開 AssistiveTouch。
-- **微雪 ESP32-P4-Module-DEV-KIT（2026-12-14 實測按鍵正常）**：晶片 v3.1 以上可直接用同一份固件（v1.x 不行）。鍵鼠插板上的 USB-A（跳線帽撥 DEVICE 側，板子自己供 5V，不用擴展塢），手機接印「USB」的 Type-C，充電器接印「USB TO UART」的 Type-C。
+- **微雪 ESP32-P4-Module-DEV-KIT（2026-12-14 實測按鍵正常）**：晶片 v3.x 要用上述 v3.x 配置重新編譯，不能和 v1.x 共用固件。鍵鼠插板上的 USB-A（跳線帽撥 DEVICE 側，板子自己供 5V，不用擴展塢），手機接印「USB」的 Type-C，充電器接印「USB TO UART」的 Type-C。
 - **高回報率滑鼠（實驗，預設不開）**：一般版把高速口鎖在全速，滑鼠最多 1000 次/秒。`idf.py -B build-8k -DKM_8K=1 build` 改用 TinyUSB 當主機（`p4-single/main/input_8k.c`），高速滑鼠和普通鍵盤可以接在同一個集線器上。
   - 2026-12-14 在微雪板實測：4000 Hz 滑鼠連續晃動多在 3700～3977 次/秒，USB 錯誤 0，鍵盤沒有卡鍵。8000 Hz 沒有滑鼠可測；BOOT 調鍵位模式、使用中拔插、長時間、啟明板都還沒測。
   - 送到手機仍是全速口，最多 1000 次/秒，多出來的滑鼠位移會加在一起，所以手感差別很小。
@@ -296,3 +296,4 @@ APP 底欄的「燒錄」分頁：從網頁燒錄器的固件庫（`chenhaoyue.t
 - 同一指「放開又馬上按下」但放開還沒送出時，先送一份放開再送按下（否則手機看到的是同一根手指拖過去）。
 - iPhone 不會告訴 S3-B 手機怎麼放，網頁「手機橫放方向」要選對。遊戲游標在 iOS 用系統指標（2026-12-09 起，待實測）：手機打開 AssistiveTouch，按游標鍵後 `mapper.cursor_system` 讓游標期間不出觸點，鼠標位移和左鍵改從 iOS 描述符裡的滑鼠集合（報告 ID 1）送出；不需要懸浮窗，也不看網頁的游標十字位置。
 - 目前手感：不會卡鍵，轉視角比 Android 略黏（縮放開關對真手指沒有差別，差在觸控板轉換這段）。
+

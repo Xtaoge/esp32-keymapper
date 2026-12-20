@@ -1,10 +1,17 @@
 .tools/
+/.temp/
 build/
 build-test/
 build-8k/
+build-v1/
+build-v3/
 managed_components/
 sdkconfig
 sdkconfig.old
+sdkconfig.v1
+sdkconfig.v1.old
+sdkconfig.v3
+sdkconfig.v3.old
 
 # Local backups, recordings and machine-specific files
 /backup/
